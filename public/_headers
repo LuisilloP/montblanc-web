@@ -1,0 +1,21 @@
+# Cabeceras que Cloudflare Workers aplica a los archivos estáticos.
+
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Frame-Options: SAMEORIGIN
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+
+# Astro pone un hash en el nombre de estos archivos: si cambian, cambia el
+# nombre, así que el navegador puede guardarlos un año sin volver a pedirlos.
+/_astro/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/video.mp4
+  Cache-Control: public, max-age=604800
+
+/video.webm
+  Cache-Control: public, max-age=604800
+
+/hero-poster.webp
+  Cache-Control: public, max-age=604800
