@@ -1,0 +1,9 @@
+{
+  // Sitio estático: Cloudflare Workers sirve el build de Astro (carpeta dist).
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "montblanc-web",
+  "compatibility_date": "2026-10-01",
+  "assets": {
+    "directory": "./dist"
+  }
+}
