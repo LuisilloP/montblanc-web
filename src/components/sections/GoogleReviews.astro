@@ -6,7 +6,8 @@ type Review = {
   author: string;
   avatar: string | null;
   rating: number;
-  relativeTime: string;
+  /** Fecha aproximada de la reseña (AAAA-MM-DD), como la muestra Google. */
+  date: string;
   text: string;
   source?: string;
 };
@@ -38,6 +39,17 @@ const loopedReviews = hasLoop ? [baseReviews[baseReviews.length - 1], ...baseRev
 const startIndex = hasLoop ? 1 : 0;
 
 const getInitial = (name: string) => (name?.trim()?.charAt(0) || "?").toUpperCase();
+
+// Mes y año fijos ("Noviembre 2026"), como en el sitio de Asatecnic: a
+// diferencia de "hace un mes", este texto no queda desactualizado con el tiempo.
+const MONTHS = [
+  "Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio",
+  "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre",
+];
+const reviewDate = (isoDate: string) => {
+  const [year, month] = isoDate.split("-").map(Number);
+  return year && month ? `${MONTHS[month - 1]} ${year}` : "";
+};
 
 const reviewCount = baseReviews.length;
 const averageRating = reviewCount
@@ -108,7 +120,7 @@ const averageLabel = averageRating.toLocaleString("es-CL", {
           <article
             class="snap-start basis-[88%] shrink-0 cursor-pointer sm:basis-[68%] md:basis-[48%] lg:basis-[32%] reveal-on-scroll"
             data-reveal
-            data-reveal-delay={`${idx * 120}ms`}
+            data-reveal-delay={`${Math.min(idx, 3) * 120}ms`}
             data-card
           >
             <div class="flex h-full min-h-65 flex-col rounded-[20px] border border-[rgba(32,32,32,0.06)] bg-white/95 p-6 shadow-[0_18px_46px_rgba(0,0,0,0.08)] backdrop-blur-[2px]">
@@ -123,7 +135,7 @@ const averageLabel = averageRating.toLocaleString("es-CL", {
                   )}
                   <div>
                     <p class="text-base font-semibold leading-tight text-(--charcoal)">{review.author}</p>
-                    <p class="text-xs text-(--charcoal)/60">{review.relativeTime}</p>
+                    <p class="text-xs text-(--charcoal)/60">Reseña en Google · {reviewDate(review.date)}</p>
                   </div>
                 </div>
                 <div class="rounded-full bg-white/90 p-2 shadow-[0_8px_24px_rgba(32,32,32,0.12)] ring-1 ring-[rgba(32,32,32,0.06)]">
@@ -145,7 +157,15 @@ const averageLabel = averageRating.toLocaleString("es-CL", {
                 ))}
               </div>
 
-              <p class="clamp-4 mt-3 text-[15px] leading-relaxed text-(--charcoal)/80">{review.text}</p>
+              <p class="clamp-4 mt-3 text-[15px] leading-relaxed text-(--charcoal)/80" data-review-text>{review.text}</p>
+              <button
+                type="button"
+                class="mt-1 hidden self-start text-[13px] font-semibold text-(--charcoal) underline-offset-4 hover:underline"
+                data-review-more
+                aria-expanded="false"
+              >
+                Leer más
+              </button>
 
               <div class="mt-auto flex items-center justify-between pt-4 text-xs text-(--charcoal)/60">
                 <span class="flex items-center gap-2">
@@ -217,6 +237,11 @@ const averageLabel = averageRating.toLocaleString("es-CL", {
     -webkit-line-clamp: 4;
     -webkit-box-orient: vertical;
     overflow: hidden;
+  }
+
+  .clamp-4.is-expanded {
+    -webkit-line-clamp: unset;
+    overflow: visible;
   }
 
   .is-dragging {
@@ -447,6 +472,31 @@ const averageLabel = averageRating.toLocaleString("es-CL", {
     );
     window.addEventListener("resize", syncDots);
     syncDots();
+
+    // "Leer más" solo en las reseñas que quedan cortadas.
+    const setupReadMore = () => {
+      cards.forEach((card) => {
+        const text = card.querySelector("[data-review-text]");
+        const button = card.querySelector("[data-review-more]");
+        if (!text || !button || text.classList.contains("is-expanded")) return;
+        button.classList.toggle("hidden", text.scrollHeight <= text.clientHeight + 2);
+      });
+    };
+
+    cards.forEach((card) => {
+      const text = card.querySelector("[data-review-text]");
+      const button = card.querySelector("[data-review-more]");
+      button?.addEventListener("click", (event) => {
+        event.stopPropagation();
+        const expanded = text.classList.toggle("is-expanded");
+        button.textContent = expanded ? "Leer menos" : "Leer más";
+        button.setAttribute("aria-expanded", String(expanded));
+      });
+    });
+
+    setupReadMore();
+    window.addEventListener("resize", setupReadMore);
+    document.fonts?.ready.then(setupReadMore);
 
     carousel.addEventListener("keydown", (event) => {
       if (event.key === "ArrowRight") {
