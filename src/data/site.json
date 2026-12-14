@@ -1,7 +1,7 @@
 {
   "meta": {
-    "title": "Clínica Dental Mont Blanc | Dra. Javiera Jara y Dr. Gustavo Padilla",
-    "description": "Dentistas en Ovalle para urgencias, limpiezas, rehabilitación oral, prótesis, endodoncia, implantes y armonización facial. Atención cercana y respuesta rápida por WhatsApp.",
+    "title": "Dentistas en Ovalle | Clínica Dental Mont Blanc",
+    "description": "Dra. Javiera Jara y Dr. Gustavo Padilla, dentistas en Ovalle: urgencias, limpiezas, rehabilitación oral, prótesis, endodoncia, implantes y armonización facial.",
     "url": "https://clinicamontblanc.cl",
     "image": "/og-image.jpg",
     "siteName": "Clínica Dental Mont Blanc",
@@ -17,11 +17,11 @@
   },
   "contact": {
     "phone": "+56967454506",
-    "email": "contacto@montblanc.cl",
+    "email": "contacto@clinicamontblanc.cl",
     "whatsapp": "https://wa.me/56967454506?text=Hola%20Mont%20Blanc%2C%20quisiera%20agendar%20una%20consulta.",
     "address": "Av. Manuel Peñafiel Olivares 1480, oficina 316B, 1840000 Ovalle, Coquimbo",
     "hours": "Lunes a viernes: 9:30-13:30 y 15:00-19:30.\nSábado: 9:30-14:00.\nDomingo: cerrado.",
-    "emergency": "+56 9 2222 1111",
+    "emergency": "+56 9 6745 4506",
     "mapLink": "https://www.google.com/maps/place/Clinica+Dental+Mont+Blanc+-+Dra.+Javiera+Jara+%26+Dr.+Gustavo+Padilla/@-30.5773804,-71.1887003,17z/data=!3m1!4b1!4m6!3m5!1s0x968fcbed3a95dfe7:0xd471a6bf71a666bd!8m2!3d-30.5773804!4d-71.1887003!16s%2Fg%2F11y0fpjk_c?entry=ttu",
     "mapEmbed": "https://www.google.com/maps?q=Clinica+Dental+Mont+Blanc+-+Dra.+Javiera+Jara+%26+Dr.+Gustavo+Padilla&ll=-30.5773804,-71.1887003&z=17&output=embed"
   },
@@ -394,7 +394,7 @@
     "items": [
       {
         "question": "¿Cómo funciona la atención de urgencias?",
-        "answer": "Escríbenos o llámanos al número de urgencias. Reservamos bloques diarios para dolor, traumatismos o fracturas."
+        "answer": "Escríbenos o llámanos al +56 9 6745 4506, nuestro número de WhatsApp y urgencias. Reservamos bloques diarios para dolor, traumatismos o fracturas."
       },
       {
         "question": "¿Trabajan con FONASA?",

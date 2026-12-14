@@ -1,6 +1,6 @@
 {
-  "title": "Clínica Dental Mont Blanc | Dra. Javiera Jara y Dr. Gustavo Padilla",
-  "description": "Dentistas en Ovalle para urgencias, limpiezas, rehabilitación oral, prótesis, endodoncia, implantes y armonización facial. Atención cercana y respuesta rápida por WhatsApp.",
+  "title": "Dentistas en Ovalle | Clínica Dental Mont Blanc",
+  "description": "Dra. Javiera Jara y Dr. Gustavo Padilla, dentistas en Ovalle: urgencias, limpiezas, rehabilitación oral, prótesis, endodoncia, implantes y armonización facial.",
   "canonical": "https://clinicamontblanc.cl/",
   "siteName": "Clínica Dental Mont Blanc",
   "locale": "es_CL",
@@ -32,14 +32,24 @@
     "url": "https://clinicamontblanc.cl/",
     "logo": "/mont_logo.png",
     "phone": "+56967454506",
-    "email": "contacto@montblanc.cl",
+    "email": "contacto@clinicamontblanc.cl",
     "address": {
       "streetAddress": "Av. Manuel Peñafiel Olivares 1480, Oficina 316B",
       "addressLocality": "Ovalle",
       "addressRegion": "Coquimbo",
       "postalCode": "1840000",
       "addressCountry": "CL"
-    }
+    },
+    "geo": {
+      "latitude": -30.5773804,
+      "longitude": -71.1887003
+    },
+    "hasMap": "https://www.google.com/maps/place/Clinica+Dental+Mont+Blanc+-+Dra.+Javiera+Jara+%26+Dr.+Gustavo+Padilla/@-30.5773804,-71.1887003,17z/data=!3m1!4b1!4m6!3m5!1s0x968fcbed3a95dfe7:0xd471a6bf71a666bd!8m2!3d-30.5773804!4d-71.1887003!16s%2Fg%2F11y0fpjk_c"
+  },
+  "imageAlt": "Clínica Dental Mont Blanc en Ovalle",
+  "developer": {
+    "name": "Aliado Digital",
+    "url": "https://aliadodigital.cl/"
   },
   "doctors": [
     {

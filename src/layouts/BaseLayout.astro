@@ -2,6 +2,10 @@
 import site from "../data/site.json";
 import FloatingWhatsAppButton from "../components/common/FloatingWhatsAppButton.astro";
 import AliadoDigitalBanner from "../components/common/AliadoDigitalBanner.astro";
+// Fuentes servidas desde el propio sitio (antes Google Fonts): una conexión
+// menos a otro dominio y archivos guardados un año en el navegador.
+import "@fontsource-variable/inter";
+import "@fontsource-variable/playfair-display";
 import "../styles/global.css";
 
 type SeoData = {
@@ -27,7 +31,11 @@ type SeoData = {
       postalCode?: string;
       addressCountry?: string;
     };
+    geo?: { latitude: number; longitude: number };
+    hasMap?: string;
   };
+  imageAlt?: string;
+  developer?: { name: string; url: string };
   doctors?: { name: string; title?: string; specialty?: string }[];
   services?: string[];
   openHours?: string[];
@@ -57,28 +65,92 @@ const authors =
 const robots = site.meta?.robots ?? "";
 const themeColor = site.meta?.themeColor ?? "";
 
+// Google exige URLs absolutas en los datos estructurados (logo, imagen).
+const absoluteUrl = (path?: string) =>
+  path && Astro.site ? new URL(path, Astro.site).href : path;
+const imageAlt = seo?.imageAlt ?? siteName;
+const geo = seo?.organization?.geo;
+const developer = seo?.developer;
+const siteUrl = Astro.site?.href ?? canonical;
+const clinicId = `${siteUrl}#clinica`;
+const developerId = developer ? `${developer.url}#organization` : undefined;
+
 const structuredData = {
   "@context": "https://schema.org",
-  "@type": "Dentist",
-  name: seo?.organization?.name ?? siteName,
-  legalName: seo?.organization?.legalName,
-  url: canonical,
-  image: ogImage,
-  logo: seo?.organization?.logo ?? ogImage,
-  telephone: seo?.organization?.phone,
-  email: seo?.organization?.email,
-  description,
-  address: seo?.organization?.address,
-  areaServed: seo?.areaServed,
-  openingHours: seo?.openHours,
-  sameAs: seo?.social,
-  knowsAbout: seo?.services,
-  employee: seo?.doctors?.map((doctor) => ({
-    "@type": "Person",
-    name: doctor.name,
-    jobTitle: doctor.title ?? doctor.specialty,
-    description: doctor.specialty
-  }))
+  "@graph": [
+    {
+      "@type": "Dentist",
+      "@id": clinicId,
+      name: seo?.organization?.name ?? siteName,
+      legalName: seo?.organization?.legalName,
+      url: canonical,
+      image: ogImage,
+      logo: absoluteUrl(seo?.organization?.logo) ?? ogImage,
+      telephone: seo?.organization?.phone,
+      email: seo?.organization?.email,
+      description,
+      address: seo?.organization?.address && {
+        "@type": "PostalAddress",
+        ...seo.organization.address
+      },
+      geo: geo && {
+        "@type": "GeoCoordinates",
+        latitude: geo.latitude,
+        longitude: geo.longitude
+      },
+      hasMap: seo?.organization?.hasMap,
+      areaServed: seo?.areaServed,
+      openingHours: seo?.openHours,
+      sameAs: seo?.social,
+      knowsAbout: seo?.services,
+      medicalSpecialty: "https://schema.org/Dentistry",
+      // Los tratamientos de la sección Servicios, con su descripción: es lo que
+      // usan los buscadores y asistentes de IA para saber qué se atiende aquí.
+      availableService: site.services?.items
+        ?.filter((service) => service.tag)
+        .map((service) => ({
+          "@type": "MedicalProcedure",
+          name: service.tag,
+          description: [service.description, service.detail].filter(Boolean).join(" ")
+        })),
+      employee: seo?.doctors?.map((doctor) => {
+        const profile = site.about?.doctors?.find((item) => item.name === doctor.name);
+        return {
+          "@type": "Person",
+          name: doctor.name,
+          jobTitle: doctor.title ?? doctor.specialty,
+          description: profile
+            ? [profile.badge, ...(profile.bullets ?? [])].join(". ").replace(/\.\./g, ".")
+            : doctor.specialty,
+          worksFor: { "@id": clinicId }
+        };
+      })
+    },
+    site.faq?.items?.length && {
+      "@type": "FAQPage",
+      "@id": `${siteUrl}#faq`,
+      mainEntity: site.faq.items.map((item) => ({
+        "@type": "Question",
+        name: item.question,
+        acceptedAnswer: { "@type": "Answer", text: item.answer }
+      }))
+    },
+    {
+      "@type": "WebSite",
+      "@id": `${siteUrl}#website`,
+      url: siteUrl,
+      name: siteName,
+      inLanguage: "es-CL",
+      publisher: { "@id": clinicId },
+      creator: developerId && { "@id": developerId }
+    },
+    developer && {
+      "@type": "Organization",
+      "@id": developerId,
+      name: developer.name,
+      url: developer.url
+    }
+  ].filter(Boolean)
 };
 ---
 
@@ -86,21 +158,23 @@ const structuredData = {
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <link rel="icon" type="image/png" href="/mont_logo.png" />
-    <link rel="shortcut icon" type="image/png" href="/mont_logo.png" />
-    <link rel="apple-touch-icon" href="/mont_logo.png" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600;1,700&family=Inter:wght@400;500;600;700&display=swap"
-      rel="stylesheet"
-    />
+    <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192x192.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <title>{metaTitle}</title>
     <meta name="description" content={description} />
     {keywords && <meta name="keywords" content={keywords} />}
     {authors && <meta name="author" content={authors} />}
+    {developer && <meta name="designer" content={developer.name} />}
     {canonical && <link rel="canonical" href={canonical} />}
     {canonical && <link rel="alternate" hreflang="es-cl" href={canonical} />}
+    {canonical && <link rel="alternate" hreflang="x-default" href={canonical} />}
+    {seo?.organization?.address?.addressRegion && <meta name="geo.region" content="CL-CO" />}
+    {seo?.organization?.address?.addressLocality && (
+      <meta name="geo.placename" content={seo.organization.address.addressLocality} />
+    )}
+    {geo && <meta name="geo.position" content={`${geo.latitude};${geo.longitude}`} />}
+    {geo && <meta name="ICBM" content={`${geo.latitude}, ${geo.longitude}`} />}
     {robots && <meta name="robots" content={robots} />}
     {themeColor && <meta name="theme-color" content={themeColor} />}
 
@@ -109,6 +183,10 @@ const structuredData = {
     <meta property="og:type" content="website" />
     {canonical && <meta property="og:url" content={canonical} />}
     {ogImage && <meta property="og:image" content={ogImage} />}
+    {ogImage && <meta property="og:image:type" content="image/jpeg" />}
+    {ogImage && <meta property="og:image:width" content="1200" />}
+    {ogImage && <meta property="og:image:height" content="630" />}
+    {ogImage && <meta property="og:image:alt" content={imageAlt} />}
     {siteName && <meta property="og:site_name" content={siteName} />}
     {locale && <meta property="og:locale" content={locale} />}
 
@@ -118,6 +196,7 @@ const structuredData = {
     <meta name="twitter:title" content={metaTitle} />
     <meta name="twitter:description" content={description} />
     {ogImage && <meta name="twitter:image" content={ogImage} />}
+    {ogImage && <meta name="twitter:image:alt" content={imageAlt} />}
 
     <script type="application/ld+json" set:html={JSON.stringify(structuredData)}></script>
   </head>

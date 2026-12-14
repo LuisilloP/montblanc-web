@@ -106,16 +106,18 @@ const hasVideo = videoSources.length > 0;
       class="px-5 py-12 sm:px-8 sm:py-16 lg:px-16 lg:py-20"
     >
       <div class="max-w-screen-sm space-y-3 sm:space-y-4 lg:space-y-5">
-        {
-          hasEyebrow && (
-            <p class="hero-eyebrow text-[10px] uppercase tracking-[0.32em] sm:text-[11px]">
-              {heroEyebrow}
-            </p>
-          )
-        }
         <h1
           class="hero-title hero-title-shadow font-(--font-heading) text-[34px] leading-[1.05] sm:text-[42px] lg:text-[54px]"
         >
+          {/* La frase "en Ovalle" va dentro del H1 (mismo aspecto que antes) para
+              que los buscadores la lean como parte del título principal. */}
+          {
+            hasEyebrow && (
+              <span style="font-family: var(--font-body)" class="hero-eyebrow mb-3 block text-[10px] font-normal uppercase leading-normal tracking-[0.32em] [text-shadow:none] sm:mb-4 sm:text-[11px] lg:mb-5">
+                {heroEyebrow}
+              </span>
+            )
+          }
           {titleLine1}
           {
             titleLine2 && (
